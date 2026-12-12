@@ -11,7 +11,7 @@ const walk = (path) => readdirSync(path, { withFileTypes: true }).flatMap((entry
   return entry.isDirectory() ? walk(child) : [child];
 });
 const attributes = (tag) => Object.fromEntries(
-  [...tag.matchAll(/([\w:-]+)=(["'])(.*?)\2/g)].map((match) => [match[1], match[3]]),
+  [...tag.matchAll(/([\w:-]+)\s*=\s*(["'])(.*?)\2/gs)].map((match) => [match[1].toLowerCase(), match[3]]),
 );
 const pages = walk(root).filter((path) => path.endsWith("index.html"));
 const codes = Object.keys(locales);
@@ -84,15 +84,17 @@ for (const path of pages) {
   }
   urls.add(url);
 
-  for (const match of html.matchAll(/<(?:a|img|script|link)\b[^>]*>/g)) {
+  for (const match of html.matchAll(/<(a|img|script|link)\b[^>]*>/gi)) {
     const attrs = attributes(match[0]);
-    let target = attrs.href ?? attrs.src;
-    if (target?.startsWith(origin)) target = target.slice(origin.length);
-    if (!target?.startsWith("/") || target.startsWith("//")) continue;
-    const pathname = decodeURIComponent(target.split(/[?#]/)[0]);
+    const target = attrs.href ?? attrs.src;
+    if (!target || target.startsWith("#") || target.startsWith("?")) continue;
+    const dest = new URL(target, url);
+    if (dest.origin !== origin) continue;
+    const pathname = decodeURIComponent(dest.pathname);
     const file = join(root, pathname);
+    assert(!relative(root, file).startsWith(".."), `Local link outside dist: ${route} -> ${target}`);
     assert(existsSync(pathname.endsWith("/") ? join(file, "index.html") : file), `Broken local asset or link: ${route} -> ${target}`);
-    if (match[0].startsWith("<img")) assert(attrs.alt?.trim() || pathname === "/images/app-icon.png", `Image needs descriptive alt text: ${route}`);
+    if (match[1].toLowerCase() === "img") assert(attrs.alt?.trim() || pathname === "/images/app-icon.png", `Image needs descriptive alt text: ${route}`);
     if (pathname.endsWith("/") && !attrs.hreflang) {
       const segment = pathname.split("/")[1];
       const targetCode = codes.includes(segment) ? segment : "en";
