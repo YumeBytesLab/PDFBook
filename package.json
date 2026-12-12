@@ -13,10 +13,14 @@
   "dependencies": {
     "@astrojs/starlight": "^0.41.1",
     "@fontsource-variable/inter": "^5.2.8",
-    "astro": "^7.4.0",
+    "astro": "^7.5.1",
     "sharp": "^0.35.5"
   },
   "overrides": {
-    "postcss-selector-parser": "^7.1.6"
+    "postcss-selector-parser": "^7.1.6",
+    "css-what": "8.1.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.173.1"
   }
 }

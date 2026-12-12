@@ -1,6 +1,8 @@
 name: Docs
 
 on:
+  schedule:
+    - cron: "0 6 * * 1"
   workflow_dispatch:
   push:
     branches: [main]
@@ -17,16 +19,26 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
           cache: npm
+
+      - name: Audit all locked dependencies
+        run: npm audit --package-lock-only --ignore-scripts --audit-level=high
 
       - name: Install dependencies
         run: npm ci
 
       - name: Build and validate documentation
         run: npm run check:docs
+
+      - name: Verify Workers asset packaging without publishing
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: npx --no-install wrangler deploy --dry-run

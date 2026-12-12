@@ -50,8 +50,11 @@ The existing `pdfbook-wiki` Worker serves this static Astro site through Workers
 | Root directory | `/` |
 | Build command | `npm run check:docs` |
 | Deploy command | `npx wrangler deploy` |
+| Preview command | `npx wrangler preview` |
 | Static assets directory | `dist` |
 | Node.js | `.node-version` |
+
+After building, check the static assets with `npx wrangler deploy --dry-run`. Keep the [preview configuration](https://developers.cloudflare.com/workers/previews/configuration/) in [wrangler.jsonc](../wrangler.jsonc). The empty `previews` object opts in to branch previews without any runtime bindings.
 
 No server adapter, runtime bindings or application secrets are required. Keep `https://wiki.pdfbook.app` as the production origin in Astro, metadata and the sitemap. When reconnecting Git integration, select the current repository ID and preserve the existing Worker, custom domain and DNS. Preserve the generated `404.html`; do not add an SPA catch-all rewrite.
 
