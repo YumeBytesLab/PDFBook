@@ -37,3 +37,8 @@ jobs:
 
       - name: Build and validate documentation
         run: npm run check:docs
+
+      - name: Verify Workers asset packaging without publishing
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: npx --no-install wrangler deploy --dry-run

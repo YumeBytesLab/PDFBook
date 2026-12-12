@@ -1,6 +1,7 @@
 {
   "name": "pdfbook-wiki",
   "compatibility_date": "2026-10-12",
+  "previews": {},
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page"
